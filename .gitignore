@@ -1,0 +1,8 @@
+tools/
+models/
+logs/
+out/
+.venv/
+__pycache__/
+*.part
+*.log
