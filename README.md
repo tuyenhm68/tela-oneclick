@@ -31,6 +31,20 @@ Kết thúc: video nằm ở `out\t2v_demo.mp4` (1280x704, 73 frame ≈ 3.0 s, c
 
 Muốn render demo lần nữa: double-click **`Run-Demo.cmd`**.
 
+## Cho AI agent
+
+Repo có sẵn hướng dẫn cho coding agent / Agent Skills:
+
+- [`AGENTS.md`](AGENTS.md) — quy trình non-interactive (`-NoPrompt`), flag, guardrail.
+- [`skills/tela/SKILL.md`](skills/tela/SKILL.md) — **skill sử dụng tela** (giả định đã cài xong):
+  doctor, recipe T2V đã kiểm chứng, prompt, flag, guardrail.
+- `CLAUDE.md` trỏ về `AGENTS.md`.
+
+Cài skill (tuỳ chọn): copy thư mục `skills/tela` vào `.claude/skills/` (Claude Code,
+project) hoặc `~/.agents/skills/` (agent đọc Agent Skills). Hướng dẫn model/prompt/CLI chi
+tiết vẫn là skill chính thức của tela:
+[skills/tela/SKILL.md](https://github.com/sfumato-ai/tela/blob/main/skills/tela/SKILL.md).
+
 ## Dùng với weights có sẵn (ví dụ thư mục ComfyUI)
 
 ```powershell
@@ -135,6 +149,10 @@ tela-oneclick/
 ├─ Run-Demo.cmd        # double-click: render lại demo
 ├─ install.ps1         # orchestrator chính
 ├─ models.json         # manifest weights (repo, size, sha256, revision)
+├─ AGENTS.md           # hướng dẫn cho AI coding agent
+├─ CLAUDE.md           # pointer → AGENTS.md
+├─ skills/
+│  └─ tela/SKILL.md   # skill sử dụng tela (giả định đã cài xong)
 ├─ prompts/
 │  └─ t2v_demo.txt     # prompt demo
 ├─ LICENSE             # MIT (chỉ cho script)
