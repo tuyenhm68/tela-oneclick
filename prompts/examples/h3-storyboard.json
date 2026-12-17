@@ -1,0 +1,22 @@
+{
+  "shots": [
+    {
+      "prompt": "Live-action wide establishing shot of a quiet stone courtyard in flat morning daylight, a woman in a linen dress crossing toward a fountain, soft footsteps on gravel.",
+      "frames": 73,
+      "seed": 42,
+      "chain": false
+    },
+    {
+      "prompt": "Close handheld shot continuing from the previous frame as she sits at the edge of the fountain and smiles softly toward the camera, water trickling and distant birds.",
+      "seconds": 3.0,
+      "seed": 43,
+      "chain": true
+    },
+    {
+      "prompt": "Cut to a wide reverse angle of the courtyard from the shaded colonnade, sunlight falling across the empty stone path.",
+      "frames": 73,
+      "seed": 44,
+      "chain": false
+    }
+  ]
+}

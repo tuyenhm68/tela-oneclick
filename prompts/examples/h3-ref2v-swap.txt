@@ -1,0 +1,17 @@
+subject_definitions:
+<Subject 1>: The woman from <Picture 1>, keeping her exact face, eyes, eyebrows, nose, lips, skin tone, dark brown hair, build, and outfit.
+
+summary:
+[video editing + reference generation + audio reuse] Replace the performer in <Video 1> with <Subject 1>, preserving the exact body choreography, facial timing, camera trajectory, environment, and lighting from <Video 1> while keeping the original soundtrack from <Audio 1>.
+
+retention_analysis:
+<Subject 1> (throughout [Shot 1]): face, identity, natural skin texture, hair, and clothing fully_preserved from <Picture 1>.
+<Video 1> (throughout [Shot 1]): scene layout, lighting direction, camera movement, posture shifts, hand gestures, and lip-sync timing attribute_transfer from <Video 1>.
+<Audio 1> (throughout [Shot 1]): original voice and ambient audio fully_copy from <Audio 1>.
+
+detailed_description:
+[Shot 1] Live-action medium handheld shot matching the exact lens perspective, framing, and camera movement of <Video 1>. <Subject 1> stands in the same environment under the same flat natural daylight, performing the exact head turns, eye gaze shifts, subtle shoulder motion, and hand gestures of the performer in <Video 1>. Her lips move in tight synchronization with <Audio 1> while her hair and clothing react naturally to each motion. Background surfaces, shadows, and depth remain consistent with <Video 1> throughout the shot.
+
+overall_soundscape: Matches <Audio 1> verbatim with synchronized lip movement.
+
+non_diegetic_music: N/A

@@ -1,0 +1,18 @@
+subject_definitions:
+<Subject 1>: The woman from <Picture 1>, keeping her exact face, hairstyle, build, and outfit.
+<Scene 1>: The setting from <Video 2>, keeping its architecture, lighting, and atmosphere.
+
+summary:
+[reference generation + video editing] Place <Subject 1> into <Scene 1>, taking her body motion, gestures, and timing from <Video 1> while adopting the camera path, pacing, and lighting of <Video 2>.
+
+retention_analysis:
+<Subject 1> (throughout [Shot 1]): face, identity, hair, and clothing fully_preserved from <Picture 1>.
+<Video 1> (throughout [Shot 1]): body motion, head turns, hand gestures, and posture shifts attribute_transfer from <Video 1>.
+<Video 2> (throughout [Shot 1]): camera trajectory, shot framing, and lighting attribute_transfer from <Video 2>.
+
+detailed_description:
+[Shot 1] Live-action handheld shot matching the camera movement and lens perspective of <Video 2>. <Subject 1> performs the same walking motion, shoulder turns, and hand gestures as the performer in <Video 1>, inside <Scene 1> under its natural light. Background details, shadows, and reflections stay consistent with <Video 2> as the camera moves.
+
+overall_soundscape: Natural room tone and soft footsteps matching the pacing of <Video 2>.
+
+non_diegetic_music: N/A

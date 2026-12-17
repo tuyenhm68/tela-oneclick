@@ -1,0 +1,17 @@
+subject_definitions:
+<Subject 1>: The woman from <Picture 1>, keeping her exact face and hair, with voice timbre from <Audio 1>.
+<Subject 2>: The man from <Picture 2>, keeping his exact face and hair, with voice timbre from <Audio 2>.
+
+summary:
+[reference generation] Two friends sit across a small cafe table in flat overcast window light, having a short exchange while the camera slowly pushes in.
+
+retention_analysis:
+<Subject 1> (throughout [Shot 1]): face, identity, and hair fully_preserved from <Picture 1>; voice timbre reference from <Audio 1>.
+<Subject 2> (throughout [Shot 1]): face, identity, and hair fully_preserved from <Picture 2>; voice timbre reference from <Audio 2>.
+
+detailed_description:
+[Shot 1] Live-action handheld 35mm documentary shot in a quiet cafe beside a large window, flat cool overcast daylight, deep focus so the wooden table and coffee cups stay legible. <Subject 1> (S1) sits on the left holding a white cup, looks at <Subject 2>, and says warmly: <d>[English] Did you bring the map?</d> <Subject 2> (S2) smiles, leans forward, and replies: <d>[English] It is in my bag.</d> Both laugh quietly as the camera pushes in with small amplitude.
+
+overall_soundscape: Quiet cafe room tone, a low espresso machine hum, ceramic cups settling on the wooden table.
+
+non_diegetic_music: N/A

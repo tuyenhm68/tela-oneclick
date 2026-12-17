@@ -45,6 +45,21 @@ project) hoặc `~/.agents/skills/` (agent đọc Agent Skills). Hướng dẫn 
 tiết vẫn là skill chính thức của tela:
 [skills/tela/SKILL.md](https://github.com/sfumato-ai/tela/blob/main/skills/tela/SKILL.md).
 
+## Prompt mẫu
+
+[`prompts/examples/README.md`](prompts/examples/README.md) — thư viện prompt mẫu cho mọi
+loại task tela hỗ trợ:
+
+- **MiniMax-H3**: T2V (compact & thoại 6-section), T2I, I2I (face-ref, multi-ref, inpaint,
+  facefix), I2V (first/last frame, loop), Ref2V (swap, multi-video, multi-speaker),
+  V2V edit (Viggle Remake, inpaint, facefix, dub), long-video (`||` beats, extend,
+  storyboard JSON).
+- **Ideogram 4.6**: T2I poster 1K/2K, sửa ảnh local (`--snapback on`), relight
+  (`--snapback off`), 2-ref outfit, turnaround sheet, 3-ref fusion, chain 3 bước.
+- **Upscale / refmod / quantize / serve**: không cần prompt (ghi rõ trong README đó).
+
+Dùng: `--prompt @prompts\examples\<file>.txt`.
+
 ## Dùng với weights có sẵn (ví dụ thư mục ComfyUI)
 
 ```powershell
@@ -154,7 +169,8 @@ tela-oneclick/
 ├─ skills/
 │  └─ tela/SKILL.md   # skill sử dụng tela (giả định đã cài xong)
 ├─ prompts/
-│  └─ t2v_demo.txt     # prompt demo
+│  ├─ t2v_demo.txt     # prompt demo
+│  └─ examples/        # thư viện prompt mẫu (mọi loại task) + README
 ├─ LICENSE             # MIT (chỉ cho script)
 └─ .gitignore          # tools/, logs/, out/, models/ ...
 ```

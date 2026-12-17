@@ -1,0 +1,15 @@
+subject_definitions:
+<Subject 1>: A woman in her early thirties with shoulder-length dark brown hair, wearing a plain charcoal cotton crew-neck sweater.
+
+summary:
+[reference generation] Casual handheld vertical front-facing smartphone video of <Subject 1> sitting at a small kitchen table beside a window on a quiet rainy afternoon, speaking directly to the camera.
+
+retention_analysis:
+<Subject 1> (throughout [Shot 1]): face, hair, clothing, and natural skin texture newly_generated from the text description.
+
+detailed_description:
+[Shot 1] Live-action unedited vertical front-facing smartphone video in flat cool overcast daylight from a side window, deep phone focus so the pale kitchen wall, a white mug, and the wooden table stay clearly legible, matte low-contrast exposure and slight natural handheld drift. <Subject 1> (S1) sits calmly looking into the lens, lifts her mug, then sets it down and leans slightly forward. (S1), speaking in a soft natural voice at a close smartphone-mic distance, says: <d>[English] It has been raining all morning, but I think the sky is finally clearing up.</d> She smiles lightly and holds a quiet beat looking into the lens as the shot ends.
+
+overall_soundscape: Quiet apartment room tone, soft rain outside the window, a faint ceramic clink as the mug is set down, close smartphone microphone voice proximity.
+
+non_diegetic_music: N/A

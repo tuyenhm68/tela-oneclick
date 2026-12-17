@@ -61,6 +61,9 @@ What to change vs. what to keep for this tier:
 
 ## Prompt rules (short form)
 
+- Ready-made prompt files for every tela task (T2V, T2I, I2I, I2V, Ref2V, V2V, long
+  video, Ideogram 4.6, ...) live in `prompts/examples/` — index in
+  `prompts/examples/README.md`.
 - Write prompts in **English** (except verbatim dialogue and visible text).
 - Use `--prompt @prompts\your.txt` for multi-line/long prompts; a quoted
   one-line string works too.
