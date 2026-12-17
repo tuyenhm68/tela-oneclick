@@ -596,14 +596,7 @@ function Invoke-Main {
     }
     $ModelsDir = [System.IO.Path]::GetFullPath($ModelsDir)
     Log ('Models dir: ' + $ModelsDir)
-    if (-not (Test-Path -LiteralPath $ModelsDir)) { New-Item -ItemType Directory -Force -Path $ModelsDir | Out-Null }
-
-    # Keep the tela cache (prompt embeddings, spill files) inside the repo so
-    # the install is self-contained. Also avoids hosts where ~/.cache/tela is
-    # not writable (tela doctor then reports ok=false).
-    if (-not $env:TELA_CACHE) { $env:TELA_CACHE = Join-Path $ToolsDir 'cache' }
-    if (-not (Test-Path -LiteralPath $env:TELA_CACHE)) { New-Item -ItemType Directory -Force -Path $env:TELA_CACHE | Out-Null }
-    Log ('TELA_CACHE: ' + $env:TELA_CACHE)
+    if (-not $DryRun -and -not (Test-Path -LiteralPath $ModelsDir)) { New-Item -ItemType Directory -Force -Path $ModelsDir | Out-Null }
 
     # ----- pre-flight: GPU / driver / compute capability -----
     Section 'Pre-flight'
@@ -650,6 +643,13 @@ function Invoke-Main {
         Show-Plan -Variant $variant -GpuLine $gpuLine
         return
     }
+
+    # Keep the tela cache (prompt embeddings, spill files) inside the repo so
+    # the install is self-contained. Also avoids hosts where ~/.cache/tela is
+    # not writable (tela doctor then reports ok=false).
+    if (-not $env:TELA_CACHE) { $env:TELA_CACHE = Join-Path $ToolsDir 'cache' }
+    if (-not (Test-Path -LiteralPath $env:TELA_CACHE)) { New-Item -ItemType Directory -Force -Path $env:TELA_CACHE | Out-Null }
+    Log ('TELA_CACHE: ' + $env:TELA_CACHE)
 
     # ----- tela binary -----
     Section 'tela'
