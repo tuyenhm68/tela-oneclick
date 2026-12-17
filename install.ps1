@@ -5,11 +5,18 @@
 
 .DESCRIPTION
     One-click setup for sfumato tela (C++/CUDA inference engine):
-      1. checks NVIDIA GPU / driver / disk
+      1. checks 64-bit Windows, NVIDIA GPU / driver / disk
       2. installs the pinned tela release binary into .\tools\tela
-      3. installs ffmpeg + ffprobe into .\tools\ffmpeg when missing
-      4. downloads the pinned model weights into the model directory
-      5. runs `tela doctor` and offers to render the demo video
+      3. ensures the MSVC 2015-2022 x64 runtime that tela.exe/tela.dll import
+      4. installs ffmpeg + ffprobe into .\tools\ffmpeg when missing
+      5. downloads the pinned model weights into the model directory
+      6. runs `tela doctor` and offers to render the demo video
+
+    GPU detection is automatic: nvidia-smi compute capability must be
+    8.6 (RTX 30xx), 8.9 (RTX 40xx) or 12.0 (RTX 50xx); the CUDA variant
+    (cu128 / cu134) follows the driver CUDA version. When the GPU has less
+    VRAM than the tier recommends, the demo command automatically gets
+    --vram-budget <90% of total VRAM> (streaming mode, slower).
 
     tela is a single C++/CUDA binary: no Python, no virtualenv and no pip
     are needed.
@@ -39,6 +46,11 @@
 
 .PARAMETER SkipFfmpeg
     Do not download ffmpeg even if missing from PATH.
+
+.PARAMETER SkipVcRuntime
+    Do not try to install the Microsoft Visual C++ 2015-2022 x64 runtime
+    (tela.exe / tela.dll import MSVCP140.dll, MSVCP140_ATOMIC_WAIT.dll,
+    VCRUNTIME140.dll and VCRUNTIME140_1.dll).
 
 .PARAMETER SkipModels
     Do not check/download model weights.
@@ -87,6 +99,7 @@ param(
     [string]$CudaVariant = '',
     [switch]$SkipTela,
     [switch]$SkipFfmpeg,
+    [switch]$SkipVcRuntime,
     [switch]$SkipModels,
     [switch]$SkipDemo,
     [switch]$RunDemo,
@@ -109,6 +122,7 @@ $ManifestPath  = Join-Path $ScriptDir 'models.json'
 
 New-Item -ItemType Directory -Force -Path $LogsDir | Out-Null
 $script:LogFile = Join-Path $LogsDir ('setup-{0}.log' -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$script:DemoVramBudget = ''
 
 # ---------------------------------------------------------------------------
 # logging helpers
@@ -368,6 +382,64 @@ function Ensure-Ffmpeg {
 }
 
 # ---------------------------------------------------------------------------
+# MSVC 2015-2022 x64 runtime (tela.exe / tela.dll import these DLLs)
+# ---------------------------------------------------------------------------
+
+function Get-MissingVcRuntimeDlls {
+    $sys = Join-Path $env:SystemRoot 'System32'
+    $missing = @()
+    foreach ($n in @('MSVCP140.dll', 'MSVCP140_ATOMIC_WAIT.dll', 'VCRUNTIME140.dll', 'VCRUNTIME140_1.dll')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $sys $n))) { $missing += $n }
+    }
+    return $missing
+}
+
+function Ensure-VcRuntime {
+    $missing = @(Get-MissingVcRuntimeDlls)
+    if ($missing.Count -eq 0) {
+        Log 'MSVC 2015-2022 x64 runtime: present'
+        return
+    }
+    Log ('MSVC 2015-2022 x64 runtime is missing: ' + ($missing -join ', '))
+    if ($SkipVcRuntime) {
+        Log 'WARNING: -SkipVcRuntime set; tela.exe may fail to start (missing DLL).'
+        return
+    }
+
+    $url = 'https://aka.ms/vs/17/release/vc_redist.x64.exe'
+    $exe = Join-Path $DownloadsDir 'vc_redist.x64.exe'
+    Invoke-Download -Url $url -Destination $exe -Label 'Microsoft Visual C++ 2015-2022 x64 Redistributable'
+
+    Log 'Installing the VC++ runtime (a UAC prompt may appear) ...'
+    $proc = $null
+    try {
+        $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+        $isAdmin = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+        $argList = '/install /quiet /norestart'
+        if ($isAdmin) {
+            $proc = Start-Process -FilePath $exe -ArgumentList $argList -Wait -PassThru -WindowStyle Hidden
+        } else {
+            if ($NoPrompt) { throw 'administrator rights are required to install the VC++ runtime' }
+            $proc = Start-Process -FilePath $exe -ArgumentList $argList -Verb RunAs -Wait -PassThru
+        }
+    } catch {
+        throw ('Could not install the MSVC 2015-2022 x64 runtime automatically (' + $_.Exception.Message + '). Install it manually from ' + $url + ' and re-run.')
+    }
+
+    $code = $proc.ExitCode
+    Log ('vc_redist exit code: ' + $code)
+    if ($code -ne 0 -and $code -ne 1638 -and $code -ne 3010) {
+        throw ('VC++ runtime installer failed (exit ' + $code + '). Install it manually from ' + $url + ' and re-run.')
+    }
+
+    $stillMissing = @(Get-MissingVcRuntimeDlls)
+    if ($stillMissing.Count -gt 0) {
+        throw ('VC++ runtime still missing after install (' + ($stillMissing -join ', ') + '). Install it manually from ' + $url + ' and re-run.')
+    }
+    Log 'VC++ runtime installed.'
+}
+
+# ---------------------------------------------------------------------------
 # model manifest / downloads
 # ---------------------------------------------------------------------------
 
@@ -510,9 +582,10 @@ function Get-DemoArgs {
         '--frames', '73',
         '--audio', 'generate',
         '--seed', '42',
-        '--prompt', ('@' + $PromptFile),
-        '-o', $outFile
+        '--prompt', ('@' + $PromptFile)
     )
+    if ($script:DemoVramBudget) { $a += @('--vram-budget', $script:DemoVramBudget) }
+    $a += @('-o', $outFile)
     return $a
 }
 
@@ -557,6 +630,13 @@ function Show-Plan {
         Log '[dry-run] ffmpeg: would download https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip'
     }
 
+    $vcMissing = @(Get-MissingVcRuntimeDlls)
+    if ($vcMissing.Count -eq 0) {
+        Log '[dry-run] MSVC 2015-2022 x64 runtime: present'
+    } else {
+        Log ('[dry-run] MSVC 2015-2022 x64 runtime: MISSING (' + ($vcMissing -join ', ') + ') -> would download vc_redist.x64.exe and install it (UAC)')
+    }
+
     try {
         $status = Get-ModelStatus -ModelsDirTarget $ModelsDir
         foreach ($f in @($status.Files)) {
@@ -589,6 +669,9 @@ function Invoke-Main {
     Log ('tela-oneclick | tier=' + $Tier + ' | tela ' + $TelaVersion + ' | dry-run=' + [bool]$DryRun)
     Log ('Script dir: ' + $ScriptDir)
 
+    if (-not [Environment]::Is64BitOperatingSystem) { throw 'tela-oneclick needs 64-bit Windows.' }
+    if ([Environment]::OSVersion.Version.Major -lt 10) { throw 'tela-oneclick needs Windows 10 or newer.' }
+
     # ----- resolve model directory -----
     if (-not $ModelsDir) {
         if ($env:TELA_MODELS) { $ModelsDir = $env:TELA_MODELS }
@@ -601,8 +684,8 @@ function Invoke-Main {
     # ----- pre-flight: GPU / driver / compute capability -----
     Section 'Pre-flight'
     $gpu = Get-NvidiaInfo
-    if (-not $gpu) { throw 'nvidia-smi was not found. tela needs an NVIDIA RTX GPU with a recent driver.' }
-    if (-not $gpu.Name) { throw 'nvidia-smi returned no GPU. Is an NVIDIA GPU installed and the driver working?' }
+    if (-not $gpu) { throw 'nvidia-smi was not found. Install the NVIDIA driver first (https://www.nvidia.com/Download/index.aspx), then re-run this installer. The CUDA Toolkit is NOT needed.' }
+    if (-not $gpu.Name) { throw 'nvidia-smi returned no GPU. Install or repair the NVIDIA driver (https://www.nvidia.com/Download/index.aspx) and re-run.' }
 
     $vramGb = [math]::Round($gpu.VramMiB / 1024.0, 1)
     $gpuLine = $gpu.Name + ', ' + $vramGb + ' GB VRAM, driver ' + $gpu.Driver + ', compute capability ' + $gpu.ComputeCap
@@ -611,7 +694,7 @@ function Invoke-Main {
     if ($gpu.CudaMajor -ge 0) {
         Log ('Driver CUDA UMD version: ' + $gpu.CudaMajor + '.' + $gpu.CudaMinor)
         if ($gpu.CudaMajor -lt 12 -or ($gpu.CudaMajor -eq 12 -and $gpu.CudaMinor -lt 8)) {
-            throw ('NVIDIA driver CUDA ' + $gpu.CudaMajor + '.' + $gpu.CudaMinor + ' is older than 12.8. Update the NVIDIA driver first.')
+            throw ('NVIDIA driver CUDA ' + $gpu.CudaMajor + '.' + $gpu.CudaMinor + ' is older than 12.8. Update the NVIDIA driver (https://www.nvidia.com/Download/index.aspx) and re-run.')
         }
     } else {
         Log 'Could not read the CUDA version from nvidia-smi; assuming cu128.'
@@ -636,6 +719,21 @@ function Invoke-Main {
         Log 'WARNING: could not read compute capability from nvidia-smi; continuing.'
     }
 
+    # ----- tier VRAM requirement -> automatic --vram-budget for smaller cards -----
+    $script:DemoVramBudget = ''
+    try {
+        $mf = Read-Manifest
+        $tprop = $mf.tiers.PSObject.Properties[$Tier]
+        if ($tprop -and $tprop.Value.minVramGb) {
+            $minVramGb = [double]$tprop.Value.minVramGb
+            if ($gpu.VramMiB -gt 0 -and ($gpu.VramMiB / 1024.0) -lt $minVramGb) {
+                $budgetMb = [int][math]::Floor($gpu.VramMiB * 0.9)
+                $script:DemoVramBudget = ('' + $budgetMb + 'mb')
+                Log ('WARNING: tier ' + $Tier + ' recommends ' + $minVramGb + ' GB VRAM, this GPU has ' + $vramGb + ' GB. Adding --vram-budget ' + $script:DemoVramBudget + ' to the demo (streaming, slower).')
+            }
+        }
+    } catch { }
+
     $freeBefore = Get-AvailableBytes $ModelsDir
     Log ('Free space on models drive: ' + (Format-Bytes $freeBefore))
 
@@ -650,6 +748,10 @@ function Invoke-Main {
     if (-not $env:TELA_CACHE) { $env:TELA_CACHE = Join-Path $ToolsDir 'cache' }
     if (-not (Test-Path -LiteralPath $env:TELA_CACHE)) { New-Item -ItemType Directory -Force -Path $env:TELA_CACHE | Out-Null }
     Log ('TELA_CACHE: ' + $env:TELA_CACHE)
+
+    # ----- VC++ runtime needed by tela.exe / tela.dll -----
+    Section 'runtime'
+    Ensure-VcRuntime
 
     # ----- tela binary -----
     Section 'tela'

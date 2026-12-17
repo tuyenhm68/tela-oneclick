@@ -2,18 +2,23 @@
 
 Bộ cài "một cú nhấp" cho [sfumato tela](https://github.com/sfumato-ai/tela) trên Windows:
 tự cài binary `tela`, `ffmpeg`, tải weights theo manifest có SHA256, chạy `tela doctor`
-và mời bạn render video demo Text-to-Video + audio.
+và mời bạn render video demo Text-to-Video + audio. Tự nhận diện GPU 30/40/50 series,
+tự cài VC++ runtime nếu thiếu và tự thêm `--vram-budget` khi VRAM thấp hơn yêu cầu tier.
 
 > Đây là dự án bên ngoài, không chính thức và không liên kết với sfumato-ai.
 > Script chỉ tải bản phát hành và weights từ nguồn gốc của họ; không phân phối lại weights.
 
 ## Yêu cầu
 
-- Windows 10/11 x64, PowerShell 5.1 (có sẵn trong Windows).
+- Windows 10/11 **64-bit**, PowerShell 5.1 (có sẵn trong Windows).
 - GPU NVIDIA RTX 30/40/50 (sm_86 / sm_89 / sm_120). RTX 20 (sm_75) cần build tela từ source.
 - NVIDIA driver có CUDA UMD >= 12.8 (cu128), hoặc >= 13.0 (cu134, tự chọn).
+  **Phải cài driver NVIDIA trước** (installer không cài driver); CUDA Toolkit không cần.
 - Khoảng 65 GB đĩa trống (weights ~49.8 GiB + tools ~1.5 GB).
-- Có Internet. Lần render đầu khuyên dùng GPU 24 GB VRAM trở lên.
+- Có Internet. Tier demo khuyên dùng GPU 24 GB VRAM trở lên; nếu VRAM thấp hơn, installer
+  tự thêm `--vram-budget` = 90% VRAM (chạy streaming, chậm hơn; chưa test trên card <24 GB).
+- Runtime MSVC 2015-2022 x64 (`MSVCP140.dll`, `MSVCP140_ATOMIC_WAIT.dll`, `VCRUNTIME140*.dll`)
+  được installer tự kiểm tra và tải `vc_redist.x64.exe` từ Microsoft khi thiếu (sẽ hiện UAC).
 
 ## Bắt đầu nhanh
 
@@ -56,7 +61,7 @@ SHA256 cả những file đã có (đọc toàn bộ ~50 GiB, chậm hơn).
 | `-TelaDir <dir>` | Nơi cài tela (chứa `bin\tela.exe`). Mặc định `.\tools\tela`. |
 | `-TelaExe <path>` | Dùng `tela.exe` có sẵn (ví dụ bản bạn tự build) thay vì tải. |
 | `-CudaVariant cu128\|cu134` | Chọn biến thể release; mặc định tự suy ra từ driver. |
-| `-SkipTela` / `-SkipFfmpeg` / `-SkipModels` / `-SkipDemo` | Bỏ qua bước tương ứng. |
+| `-SkipTela` / `-SkipFfmpeg` / `-SkipVcRuntime` / `-SkipModels` / `-SkipDemo` | Bỏ qua bước tương ứng. |
 | `-RunDemo` | Chạy demo luôn, không hỏi. |
 | `-DryRun` | In kế hoạch (GPU, trạng thái model, lệnh demo) rồi thoát; không tải/cài gì. |
 | `-Force` | Tải lại model đã có; bỏ qua kiểm tra kiến trúc GPU. |
@@ -73,18 +78,24 @@ Ví dụ:
 
 ## Script làm gì
 
-1. **Pre-flight**: kiểm tra GPU (nvidia-smi), driver CUDA UMD, compute capability, dung lượng đĩa.
+1. **Pre-flight**: kiểm tra Windows 64-bit/10+, GPU (nvidia-smi), driver CUDA UMD,
+   compute capability (chỉ nhận 8.6 = RTX 30xx, 8.9 = RTX 40xx, 12.0 = RTX 50xx), dung lượng đĩa.
 2. **tela**: tải release GitHub đã pin (`tela-windows-x86_64-<variant>.zip`) vào `.\tools\tela`,
    chạy `tela --version`. Không cần CUDA Toolkit hay MSVC — chỉ cần driver.
-3. **ffmpeg/ffprobe**: có trên PATH thì dùng; không có thì tải bản static gyan.dev vào
+3. **VC++ runtime**: kiểm tra 4 DLL `MSVCP140.dll`, `MSVCP140_ATOMIC_WAIT.dll`, `VCRUNTIME140.dll`,
+   `VCRUNTIME140_1.dll` trong `System32`; thiếu thì tải `vc_redist.x64.exe` từ aka.ms và cài
+   im lặng (`/install /quiet /norestart`, cần UAC).
+4. **ffmpeg/ffprobe**: có trên PATH thì dùng; không có thì tải bản static gyan.dev vào
    `.\tools\ffmpeg`.
-4. **Models**: đọc `models.json` (repo + size + sha256 + revision HF), tải từng file bằng
+5. **Models**: đọc `models.json` (repo + size + sha256 + revision HF), tải từng file bằng
    `curl.exe --continue-at -` vào `<ModelsDir>/<subdir>/<name>`; tạo `.part` để resume,
    kiểm kích thước + SHA256 trước khi đổi tên.
-5. **tela doctor**: gọi `tela doctor --json --models <ModelsDir>`; phải ra `"ok": true`.
-6. **Demo**: gọi `tela render` với recipe T2V 8-step turbo INT8 (FL2VA + Qwen3-VL 32B INT8),
+6. **tela doctor**: gọi `tela doctor --json --models <ModelsDir>`; phải ra `"ok": true`.
+7. **Demo**: gọi `tela render` với recipe T2V 8-step turbo INT8 (FL2VA + Qwen3-VL 32B INT8),
    73 frame, 1280x704, `--audio generate`, seed 42, prompt trong `prompts\t2v_demo.txt`.
-7. Luôn ghi log vào `logs\setup-<timestamp>.log`.
+   Nếu VRAM thực < `minVramGb` của tier (24 GB), installer tự thêm
+   `--vram-budget <90% VRAM>mb` (ví dụ card 16 GB → `14745mb`) — streaming, chậm hơn.
+8. Luôn ghi log vào `logs\setup-<timestamp>.log`.
 
 Installer tự đặt `TELA_CACHE` vào `.\tools\cache` (nếu biến này chưa có) để cache prompt/spill nằm gọn trong repo.
 Nếu `TELA_CACHE` bạn đặt sẵn mà không ghi được, `tela doctor` sẽ báo `ok=false` — bỏ biến đó rồi chạy lại.
@@ -135,7 +146,12 @@ Thư mục sinh ra khi chạy (đã gitignore): `tools/` (tela, ffmpeg, download
 
 ## Xử lý sự cố
 
-- **"nvidia-smi was not found"** — chưa có driver NVIDIA hoặc driver quá cũ; cài driver mới.
+- **"nvidia-smi was not found"** — chưa có driver NVIDIA hoặc driver quá cũ; cài driver mới từ
+  https://www.nvidia.com/Download/index.aspx (CUDA Toolkit không cần).
+- **Thiếu DLL (`MSVCP140.dll` / `VCRUNTIME140.dll` …)** — installer tự tải và cài VC++ runtime;
+  nếu UAC bị từ chối: cài tay từ https://aka.ms/vs/17/release/vc_redist.x64.exe rồi chạy lại.
+- **Card < 24 GB VRAM** — installer tự thêm `--vram-budget` = 90% VRAM cho lệnh demo;
+  chậm hơn do streaming. Chưa được test thực tế trên card <24 GB trong repo này.
 - **"Compute capability … not covered"** — release chỉ có fatbin sm_86/89/120. RTX 20 (7.5),
   A100 (8.0)… cần build từ source (xem README tela) hoặc dùng `-Force` để thử.
 - **Tải lỗi giữa chừng** — chạy lại `install.ps1`: file `.part` được `curl -C -` resume;
@@ -175,3 +191,6 @@ Thư mục sinh ra khi chạy (đã gitignore): `tools/` (tela, ffmpeg, download
   (h264 1280x704 24 fps + AAC stereo, 3.04 s, 2.18 MB).
 - Thời gian render: 75.5 s (DiT 49.4 s · encode 11.1 s · decode 5.4 s), peak VRAM 22.34 GiB.
 - `-DryRun` hoạt động; các cờ `-SkipTela` / `-SkipModels` / `-SkipDemo` đã thử.
+- Đã giả lập tier yêu cầu 32 GB (tạm sửa `minVramGb`) trên 3090 24 GB → installer tự thêm
+  `--vram-budget 22118mb` và `tela --dry-run` chấp nhận (`vram_budget_bytes` đặt đúng).
+  Việc cài VC++ runtime chỉ được kiểm tra khi runtime **đã có** (máy test không thiếu DLL).
