@@ -164,3 +164,14 @@ Thư mục sinh ra khi chạy (đã gitignore): `tools/` (tela, ffmpeg, download
 - Manifest đã đối chiếu với HF API ngày 2026-12-17 (size + sha256 + revision).
 - Muốn thêm tier khác (ví dụ INT4 cho VRAM thấp hơn): thêm vào `models.json`, truyền
   `-Tier <name>`, nhớ dùng đúng tên file mà tela tự nhận diện.
+
+### Đã kiểm chứng end-to-end (2026-12-17)
+
+- `install.ps1` tải release `tela-windows-x86_64-cu134.zip` (tela 0.5.23), giải nén vào
+  `tools\tela` và `tela --version` chạy OK.
+- `tela doctor --json --models <thư mục ComfyUI-Shared>` → `"ok": true` (sau khi installer
+  đặt `TELA_CACHE=.\tools\cache`).
+- Demo chạy thật: 73 frame, 1280x704, `--audio generate` → `out\t2v_demo.mp4`
+  (h264 1280x704 24 fps + AAC stereo, 3.04 s, 2.18 MB).
+- Thời gian render: 75.5 s (DiT 49.4 s · encode 11.1 s · decode 5.4 s), peak VRAM 22.34 GiB.
+- `-DryRun` hoạt động; các cờ `-SkipTela` / `-SkipModels` / `-SkipDemo` đã thử.
