@@ -60,6 +60,19 @@ loại task tela hỗ trợ:
 
 Dùng: `--prompt @prompts\examples\<file>.txt`.
 
+## Input tham chiếu & smoke test
+
+- [`assets/`](assets/README.md) — bộ input tham chiếu mẫu (ảnh, video guide, mask,
+  audio voice) khớp với các prompt trong `prompts/examples/`; có `manifest.json`
+  (kích thước + sha256) và bảng mapping trong README prompt.
+- [`tests/smoke.ps1`](tests/smoke.ps1) — smoke test sau khi cài:
+  `doctor` → T2V 22 frame → I2V 22 frame (736×416, dùng `assets\frame_start.png`).
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\smoke.ps1
+  # chỉ check nhanh: thêm -DoctorOnly
+  ```
+  Exit 0 = pass; log ở `logs\smoke-*.log`, video ở `out\smoke\`.
+
 ## Dùng với weights có sẵn (ví dụ thư mục ComfyUI)
 
 ```powershell
@@ -171,6 +184,9 @@ tela-oneclick/
 ├─ prompts/
 │  ├─ t2v_demo.txt     # prompt demo
 │  └─ examples/        # thư viện prompt mẫu (mọi loại task) + README
+├─ assets/             # input tham chiếu mẫu (ảnh/video/mask/wav) + README, manifest.json
+├─ tests/
+│  └─ smoke.ps1        # smoke test: doctor + T2V + I2V (22 frame)
 ├─ LICENSE             # MIT (chỉ cho script)
 └─ .gitignore          # tools/, logs/, out/, models/ ...
 ```

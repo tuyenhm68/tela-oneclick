@@ -1,0 +1,207 @@
+{
+  "generated": "2026-12-17",
+  "note": "Synthetic reference inputs generated for tela-oneclick",
+  "files": [
+    {
+      "file": "bottle.png",
+      "bytes": 916974,
+      "sha256": "f1b04926977ca50107fdf6b52f80f0b24544fb09fe217d97bff4b3b292a62841",
+      "kind": "image",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB"
+    },
+    {
+      "file": "character_sheet.png",
+      "bytes": 1606561,
+      "sha256": "a99547f911bcd9768e9d9f3e2dedd4a783af88934ebf6b3db253171d2dcd1eea",
+      "kind": "image",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB"
+    },
+    {
+      "file": "courtyard.png",
+      "bytes": 2556523,
+      "sha256": "1cbd597d7c5dd8e97e47b4952486c92005a3853f51ad9a85ff817d13e74f0b4a",
+      "kind": "image",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB"
+    },
+    {
+      "file": "edited_f12.png",
+      "bytes": 661690,
+      "sha256": "75ea8bbe9eb4f7377ddb4793a353a02cc70c220cbf204caae69eee7d541c2d43",
+      "kind": "image",
+      "width": 1280,
+      "height": 704,
+      "mode": "RGB"
+    },
+    {
+      "file": "edited_f190.png",
+      "bytes": 622069,
+      "sha256": "78ecb9beee14e7667323165e3d09deb4692e4791d0fb2184703d1223d55896e8",
+      "kind": "image",
+      "width": 1280,
+      "height": 704,
+      "mode": "RGB"
+    },
+    {
+      "file": "frame_end.png",
+      "bytes": 810445,
+      "sha256": "2665595ddae04e76947f5430a863ce7716fee6d15160e44da20b6bf494d69312",
+      "kind": "image",
+      "width": 1280,
+      "height": 704,
+      "mode": "RGB"
+    },
+    {
+      "file": "frame_start.png",
+      "bytes": 694169,
+      "sha256": "22514af6fe96ba1ae38fef5af6b4fdddb11f4b5d9f815cfdad0433e273d8c22b",
+      "kind": "image",
+      "width": 1280,
+      "height": 704,
+      "mode": "RGB"
+    },
+    {
+      "file": "guide_demo.mp4",
+      "bytes": 2182916,
+      "sha256": "11821e573bdda145d075cae0880a69b97dc0290ddc5a8cb73cd22f904f1c7644",
+      "kind": "video",
+      "width": 1280,
+      "height": 704,
+      "fps": "24/1",
+      "frames": 73,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "duration": 3.042
+    },
+    {
+      "file": "guide_walk.mp4",
+      "bytes": 5238463,
+      "sha256": "3db398f1878bd705622c7ef7f377845bd8084bec066843906ab94823a9f4acd4",
+      "kind": "video",
+      "width": 1280,
+      "height": 704,
+      "fps": "24/1",
+      "frames": 73,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "duration": 3.042
+    },
+    {
+      "file": "mask_coat.mp4",
+      "bytes": 9579,
+      "sha256": "cea2709a3ce9508ec1f5eb70136196ec3bf4d9e263becc27d8f418c70e6323de",
+      "kind": "video",
+      "width": 1024,
+      "height": 1024,
+      "fps": "24/1",
+      "frames": 73,
+      "video_codec": "h264",
+      "duration": 3.041667
+    },
+    {
+      "file": "mask_coat.png",
+      "bytes": 3140,
+      "sha256": "16e71644e4f8532c12ee7337101d5466368dd8d73b5030450482a538c7ff4e3f",
+      "kind": "image",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L"
+    },
+    {
+      "file": "mask_face.mp4",
+      "bytes": 10023,
+      "sha256": "f6aa71446adea538a75da4187ea2ac305c29ad32c321a4869307e6907ebca93e",
+      "kind": "video",
+      "width": 1024,
+      "height": 1024,
+      "fps": "24/1",
+      "frames": 73,
+      "video_codec": "h264",
+      "duration": 3.041667
+    },
+    {
+      "file": "mask_face.png",
+      "bytes": 2933,
+      "sha256": "0dcc3969d30840119566641e3010f06927938d8626ee6a19c618027ae10ed3c5",
+      "kind": "image",
+      "width": 1024,
+      "height": 1024,
+      "mode": "L"
+    },
+    {
+      "file": "outfit.png",
+      "bytes": 1230434,
+      "sha256": "09f1743febc1df6a2aaffeaf88cb999f984bda36d15ab216421bf9b66a266b20",
+      "kind": "image",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB"
+    },
+    {
+      "file": "plinth.png",
+      "bytes": 1278782,
+      "sha256": "315410a3bd152ebb172ba613d66e5644de9c2945395ec8c33668fc869be90efb",
+      "kind": "image",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB"
+    },
+    {
+      "file": "portrait_cafe.png",
+      "bytes": 1667506,
+      "sha256": "576d6d307d6cf699f9af7bd94be76b45024caf5b42e6650e52207c403fefadfd",
+      "kind": "image",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB"
+    },
+    {
+      "file": "rainy_cafe.png",
+      "bytes": 1778394,
+      "sha256": "0e2b21bc9a5b3b6daa6ec3cb009b6bfc4db38632630ecf569b80f57e2240d68e",
+      "kind": "image",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB"
+    },
+    {
+      "file": "source_226.mp4",
+      "bytes": 4571197,
+      "sha256": "065663b128e73d70721309a36c6fa2a47271a50c31363924266c133a555f1297",
+      "kind": "video",
+      "width": 1280,
+      "height": 704,
+      "fps": "24/1",
+      "frames": 226,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "duration": 9.417
+    },
+    {
+      "file": "speaker2_man.png",
+      "bytes": 1433686,
+      "sha256": "4ad2b0b2d160a3bb6ebd35e12760200f9e3dbf1609763c09e1a449624ca7ce66",
+      "kind": "image",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB"
+    },
+    {
+      "file": "voice1.wav",
+      "bytes": 85562,
+      "sha256": "715594bbed6252b13b8bd7ec3fc23e2f77dc5417966fb79da5c3a57e8bd6402f",
+      "kind": "audio"
+    },
+    {
+      "file": "voice2.wav",
+      "bytes": 79834,
+      "sha256": "543d053a7f0f0766104d2fd830eefcce8f66fdebb442204de2d61e5b0a2fe5d8",
+      "kind": "audio"
+    }
+  ]
+}

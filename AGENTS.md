@@ -27,6 +27,9 @@ not tela's source code and not its weights.
 | `models.json` | Weight manifest for tier `t2v-turbo-int8`: HF repo, subdir, name, size, sha256, pinned revision |
 | `prompts/t2v_demo.txt` | Prompt for the built-in demo |
 | `skills/tela/SKILL.md` | Usage skill for the installed tela CLI (name/description frontmatter) |
+| `prompts/examples/` | Prompt library for all task types (T2V/T2I/I2I/I2V/Ref2V/V2V/long-video, Ideogram 4.6) + README index |
+| `assets/` | Synthetic reference inputs (images, guide videos, masks, voice WAVs) + README + manifest.json with sha256 |
+| `tests/smoke.ps1` | Smoke test: doctor + T2V + I2V 22-frame renders (exit 0 = pass) |
 | `tools/` | Created by the installer: `tela\bin\tela.exe`, `ffmpeg\`, `downloads\`, `cache\` |
 | `logs\setup-*.log`, `out\` | Run logs and renders (both gitignored) |
 
@@ -96,6 +99,13 @@ calls `Read-Host` (demo question) and blocks forever.
 
 Quick health check without downloads: add
 `-SkipTela -SkipFfmpeg -SkipModels -SkipDemo -NoPrompt`.
+
+Smoke test after setup (reads `assets/` + `prompts/examples/`):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\smoke.ps1 -ModelsDir <ModelsDir>
+# cheap only: add -DoctorOnly ; skip I2V: add -SkipI2V
+```
 
 ## Rules
 

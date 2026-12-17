@@ -93,6 +93,41 @@ Không dùng `--prompt-neg` (model CFG-free, sẽ fail fast).
 
 ---
 
+## Asset mapping — input tham chiếu (`assets/`)
+
+Bộ media mẫu nằm trong [`assets/`](../../assets/README.md) (tạo riêng cho repo này, không
+phải ảnh/video bên thứ ba). Input gợi ý cho từng prompt file:
+
+| Prompt file | Asset dùng |
+|---|---|
+| `h3-i2i-face-ref.txt` | `--ref assets\portrait_cafe.png:640x768` |
+| `h3-i2i-multi-ref.txt` | `--ref assets\bottle.png --ref assets\plinth.png` |
+| `h3-i2i-inpaint.txt` | `--canvas assets\portrait_cafe.png --mask assets\mask_coat.png:grow=8:feather=12 --denoise 0.85 --frames 1` |
+| `h3-i2i-facefix.txt` | `--canvas assets\portrait_cafe.png --mask assets\mask_face.png:grow=16:feather=12 --facefix --denoise 0.65 --ref assets\character_sheet.png:0.92mp --frames 1` |
+| `h3-i2v-transition.txt` | `--first-frame assets\frame_start.png --last-frame assets\frame_end.png` |
+| `h3-i2v-smoke-demo.txt` | `--first-frame assets\frame_start.png` (prompt khớp frame này; dùng trong `tests\smoke.ps1`) |
+| `h3-i2v-loop.txt` | `--first-frame assets\rainy_cafe.png --last-frame assets\rainy_cafe.png` |
+| `h3-ref2v-swap.txt` | `--ref assets\character_sheet.png:0.92mp --ref assets\guide_walk.mp4 --audio forced` |
+| `h3-ref2v-multi-video.txt` | `--ref assets\character_sheet.png:0.92mp --ref assets\guide_walk.mp4 --ref assets\guide_demo.mp4:0.23mp` |
+| `h3-ref2v-multi-speaker.txt` | `--ref assets\portrait_cafe.png:0.92mp --ref assets\speaker2_man.png:0.92mp --ref assets\voice1.wav --ref assets\voice2.wav` |
+| `h3-v2v-edit.txt` | `--ref assets\source_226.mp4 --ref assets\edited_f12.png --ref assets\edited_f190.png --pins 12,190 --frames 226` |
+| `h3-v2v-inpaint.txt` | `--canvas assets\guide_demo.mp4 --mask assets\mask_coat.mp4:grow=8:feather=12 --denoise 0.85 --audio assets\guide_demo.mp4` |
+| `h3-v2v-facefix.txt` | `--canvas assets\guide_demo.mp4 --mask assets\mask_face.mp4:grow=8:feather=12 --facefix --denoise 0.65 --ref assets\character_sheet.png:0.92mp --audio assets\guide_demo.mp4` |
+| `h3-v2v-dub.txt` | `--dub assets\guide_demo.mp4` |
+| `h3-extend.txt` | `--extend assets\guide_demo.mp4:39` |
+| `ideogram-edit-*.txt` (aperol, laugh, relight, mug) | `--ref assets\portrait_cafe.png` |
+| `ideogram-edit-outfit-2ref.txt` | `--ref assets\portrait_cafe.png --ref assets\outfit.png` |
+| `ideogram-edit-sheet.txt` | `--ref assets\character_sheet.png --ref assets\outfit.png` |
+| `ideogram-edit-3ref.txt` | `--ref assets\portrait_cafe.png --ref assets\outfit.png --ref assets\courtyard.png` |
+| `ideogram-chain-01..03` | `portrait_cafe.png` → `e01.png` → `e02.png` (output trước làm `--ref` bước sau) |
+| upscale (không prompt) | `-i assets\guide_demo.mp4 --upscaler relayvsr` hoặc `-i assets\portrait_cafe.png ...` |
+
+Lưu ý: một số prompt được trích theo ví dụ tài liệu nên chữ không khớp 100% với asset
+(dùng cho smoke test); muốn kết quả đẹp hãy sửa prompt cho khớp nội dung asset.
+Chi tiết từng file (kích thước, nội dung, nguồn tạo): [`assets/README.md`](../../assets/README.md).
+
+---
+
 ## Không cần prompt (không phải text-to-X)
 
 - **Upscale** (`--upscaler relayvsr|seedvr2|seedvr2-7b`): standalone không cần `--prompt`
